@@ -31,8 +31,8 @@
 			a: 'Yes. Listen Together creates a room with a short code. Friends join from their own Echo Pulse app and playback stays in sync. Rooms are also compatible with Metrolist clients.'
 		},
 		{
-			q: 'Is Echo Pulse related to SimpMusic?',
-			a: 'Yes. Echo Pulse is based on SimpMusic by maxrave-dev, and keeps the required attribution. It is licensed under GPL-3.0 with additional terms.'
+			q: 'Does Echo Pulse collect my data?',
+			a: 'Your listening history and stats stay on your device. The FOSS build has no trackers and no crash reporting. The Full build sends crash reports only, and you can turn that off in Settings.'
 		}
 	];
 

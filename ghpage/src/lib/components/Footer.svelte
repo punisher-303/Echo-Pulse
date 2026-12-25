@@ -76,9 +76,6 @@
 					<li>
 						<a href="https://github.com/punisher-303/Echo-Pulse/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">GPL-3.0 license</a>
 					</li>
-					<li>
-						<a href="https://github.com/maxrave-dev/SimpMusic" target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">Based on SimpMusic</a>
-					</li>
 				</ul>
 			</div>
 		</div>
@@ -87,9 +84,7 @@
 
 		<div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-ink3">
 			<span>© {year} Echo Pulse · Free &amp; open source under GPL-3.0</span>
-			<span class="text-center sm:text-right">
-				Based on SimpMusic by maxrave-dev · Not affiliated with YouTube or Google.
-			</span>
+			<span class="text-center sm:text-right">Not affiliated with YouTube or Google.</span>
 		</div>
 	</div>
 </footer>
