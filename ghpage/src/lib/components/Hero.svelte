@@ -93,16 +93,16 @@
 				aria-hidden="true"
 			></div>
 
-			<div class="relative w-[260px] sm:w-[292px] aspect-[360/714]">
+			<div class="relative w-[260px] sm:w-[292px] aspect-[360/750]">
 				{#each shots as shot, i}
 					<img
 						src={`${base}/assets/shots/${shot.id}.webp`}
 						alt={`Echo Pulse — ${shot.label}`}
 						width="360"
-						height="714"
+						height="750"
 						loading={i === 0 ? 'eager' : 'lazy'}
 						decoding="async"
-						class="absolute inset-0 w-full h-full object-contain transition-all duration-700 ease-out drop-shadow-[0_35px_60px_rgba(0,0,0,0.45)] {i ===
+						class="absolute inset-0 w-full h-full object-contain select-none transition-all duration-700 ease-out drop-shadow-[0_35px_60px_rgba(0,0,0,0.5)] {i ===
 						active
 							? 'opacity-100 scale-100 translate-y-0'
 							: 'opacity-0 scale-95 translate-y-2'}"

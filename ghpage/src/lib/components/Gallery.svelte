@@ -16,9 +16,7 @@
 		{ id: '06', title: 'Your library', desc: 'Playlists, liked songs and downloads in one place.' },
 		{ id: '09', title: 'Mixes for you', desc: 'Personal mixes built from what you play most.' },
 		{ id: '14', title: 'Share lyrics', desc: 'Turn your favourite lines into a shareable image.' },
-		{ id: '16', title: 'Local playlists', desc: 'Create, edit and sync playlists with YouTube Music.' },
-		{ id: '17', title: 'Podcasts', desc: 'Listen to podcasts with full episode lists.' },
-		{ id: '18', title: 'Find everything', desc: 'Search artists, songs and albums at high speed.' }
+		{ id: '16', title: 'Local playlists', desc: 'Create, edit and sync playlists with YouTube Music.' }
 	];
 
 	let strip = $state(null);
@@ -87,10 +85,10 @@
 						src={`${base}/assets/shots/${item.id}.webp`}
 						alt={`Echo Pulse — ${item.title}`}
 						width="360"
-						height="714"
+						height="750"
 						loading="lazy"
 						decoding="async"
-						class="w-full h-[380px] object-contain select-none"
+						class="w-full aspect-[360/750] object-cover select-none"
 					/>
 					<div class="px-1.5 pt-3 text-[13px] font-semibold group-hover:text-accent transition-colors">
 						{item.title}
@@ -128,7 +126,9 @@
 				<img
 					src={`${base}/assets/shots/${current.id}.webp`}
 					alt={`Echo Pulse — ${current.title}`}
-					class="mx-auto max-h-[70vh] w-auto object-contain drop-shadow-2xl"
+					width="360"
+					height="750"
+					class="mx-auto max-h-[72vh] w-auto object-contain drop-shadow-2xl select-none"
 				/>
 				<div class="mt-4 text-white">
 					<div class="text-[15px] font-semibold">{current.title}</div>
