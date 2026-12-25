@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-mode="dark" data-accent="sky">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#090c10" />
+		<script>
+			try {
+				document.documentElement.dataset.mode = localStorage.getItem('ep-mode') || 'dark';
+				document.documentElement.dataset.accent = localStorage.getItem('ep-accent') || 'sky';
+				document.documentElement.dataset.glass = localStorage.getItem('ep-glass') || 'on';
+			} catch (e) {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/entry/start.Bd0P9VLf.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/chunks/D6x-4ohY.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/chunks/BQqMa5px.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/chunks/DQWE81ZN.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/entry/app.Dek5tF56.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/chunks/D9Z9MdNV.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/chunks/DsnmJJEf.js">
+		<link rel="modulepreload" href="/Echo-Pulse/_app/immutable/chunks/C6jOMmc4.js">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">
+			<script>
+				{
+					__sveltekit_ibs9ox = {
+						base: "/Echo-Pulse",
+						assets: "/Echo-Pulse"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/Echo-Pulse/_app/immutable/entry/start.Bd0P9VLf.js"),
+						import("/Echo-Pulse/_app/immutable/entry/app.Dek5tF56.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
