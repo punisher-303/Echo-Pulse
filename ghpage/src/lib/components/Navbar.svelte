@@ -1,67 +1,109 @@
 <script>
 	import { onMount } from 'svelte';
 	import { base } from '$app/paths';
-	
-	let scrolled = false;
-	let mobileMenuOpen = false;
+	import { theme, cycleMode } from '$lib/theme.svelte.js';
+	import { downloads } from '$lib/downloads.svelte.js';
+	import Icon from './Icon.svelte';
+
+	let scrolled = $state(false);
+	let open = $state(false);
+
+	const links = [
+		{ href: '#experience', label: 'Experience' },
+		{ href: '#features', label: 'Features' },
+		{ href: '#desktop', label: 'Desktop' },
+		{ href: '#gallery', label: 'Screenshots' },
+		{ href: '#releases', label: 'Releases' },
+		{ href: '#download', label: 'Download' }
+	];
+
+	const modeIcon = $derived(theme.mode === 'light' ? 'sun' : theme.mode === 'amoled' ? 'moon' : 'monitor');
 
 	onMount(() => {
-		const handleScroll = () => {
-			scrolled = window.scrollY > 14;
-		};
-		window.addEventListener('scroll', handleScroll, { passive: true });
-		return () => window.removeEventListener('scroll', handleScroll);
+		const onScroll = () => (scrolled = window.scrollY > 12);
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => window.removeEventListener('scroll', onScroll);
 	});
-
-	function toggleMenu() {
-		mobileMenuOpen = !mobileMenuOpen;
-	}
-	
-	function closeMenu() {
-		mobileMenuOpen = false;
-	}
 </script>
 
-<nav id="site-nav" class="fixed top-0 left-0 right-0 z-50 h-[58px] flex items-center justify-between px-5 md:px-10 bg-[#faf8f4]/90 backdrop-blur-xl border-b border-c-b1 transition-shadow duration-200" class:shadow-sh-1={scrolled}>
-	<a href="{base}/#overview" class="flex items-center gap-2.5 no-underline group" on:click={closeMenu}>
-		<span class="font-serif text-[16px] font-normal tracking-[-0.025em] text-c-t1 whitespace-nowrap">
-			Echo<span class="text-c-pk font-semibold">Pulse</span>
-		</span>
-	</a>
-	
-	<ul class="hidden md:flex items-center gap-0.5 list-none m-0 p-0">
-		<li><a href="{base}/#overview" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Overview</a></li>
-		<li><a href="{base}/#features" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Features</a></li>
-		<li><a href="{base}/#spotify-canvas" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Canvas</a></li>
-		<li><a href="{base}/#screenshots" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Screenshots</a></li>
-		<li><a href="{base}/#releases" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Releases</a></li>
-		<li><a href="{base}/#about" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Support</a></li>
-		<li><a href="{base}/issues" class="text-c-t2 no-underline font-sans text-[13px] font-normal px-3 py-1.5 rounded-lg transition-colors hover:text-c-t1 hover:bg-c-s3">Issues</a></li>
-		<li>
-			<a href="https://github.com/punisher-303/Echo-Pulse" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-9 h-9 rounded-[10px] bg-c-s2 hover:bg-c-pk text-c-t2 hover:text-white transition-all duration-150 ml-2" aria-label="GitHub Repository">
-				<i class="fa-brands fa-github text-[18px]"></i>
+<header
+	class="fixed inset-x-0 top-0 z-50 transition-all duration-300 {scrolled
+		? 'bg-bg/80 backdrop-blur-xl border-b border-line shadow-[0_10px_40px_-20px_rgba(0,0,0,0.5)]'
+		: 'border-b border-transparent'}"
+>
+	<div class="container-x h-16 flex items-center justify-between gap-4">
+		<a href="#overview" class="flex items-center gap-2.5 shrink-0" aria-label="Echo Pulse home">
+			<img src={`${base}/assets/icon.png`} alt="Echo Pulse icon" class="w-9 h-9 rounded-xl" width="36" height="36" />
+			<span class="text-[17px] font-semibold tracking-[-0.02em]">
+				Echo<span class="text-accent">Pulse</span>
+			</span>
+		</a>
+
+		<nav class="hidden lg:flex items-center gap-1" aria-label="Main">
+			{#each links as link}
+				<a
+					href={link.href}
+					class="px-3.5 py-2 rounded-full text-[13px] font-medium text-ink2 hover:text-ink hover:bg-panel transition-colors"
+				>
+					{link.label}
+				</a>
+			{/each}
+		</nav>
+
+		<div class="flex items-center gap-2">
+			<button
+				type="button"
+				class="icon-btn w-9 h-9"
+				onclick={cycleMode}
+				title={`Theme: ${theme.mode} — click to switch`}
+				aria-label={`Theme mode: ${theme.mode}. Click to switch.`}
+			>
+				<Icon name={modeIcon} class="w-4 h-4" />
+			</button>
+			<a
+				href={downloads.source}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="icon-btn w-9 h-9"
+				aria-label="Echo Pulse on GitHub"
+				title="GitHub repository"
+			>
+				<Icon name="github" class="w-4 h-4" />
 			</a>
-		</li>
-	</ul>
+			<a href="#download" class="btn btn-primary h-9 px-4 text-[13px] hidden sm:inline-flex">
+				<Icon name="download" class="w-4 h-4" />
+				Download
+			</a>
+			<button
+				type="button"
+				class="icon-btn w-9 h-9 lg:hidden"
+				onclick={() => (open = !open)}
+				aria-label="Toggle menu"
+				aria-expanded={open}
+			>
+				<Icon name={open ? 'close' : 'menu'} class="w-4.5 h-4.5" />
+			</button>
+		</div>
+	</div>
 
-	<!-- Hamburger -->
-	<button id="hamburger" class="md:hidden flex flex-col gap-[4.5px] bg-transparent border-none cursor-pointer p-2" aria-label="Menu" aria-expanded={mobileMenuOpen} on:click={toggleMenu}>
-		<span class="block w-[18px] h-[1.5px] bg-c-t2 rounded-sm"></span>
-		<span class="block w-[18px] h-[1.5px] bg-c-t2 rounded-sm"></span>
-		<span class="block w-[18px] h-[1.5px] bg-c-t2 rounded-sm"></span>
-	</button>
-</nav>
-
-<!-- Mobile drawer -->
-<div id="mobile-nav" class="md:hidden fixed top-[58px] left-0 right-0 z-[190] bg-c-bg border-b border-c-b1 px-7 py-4 shadow-sh-2 flex-col gap-0.5" class:hidden={!mobileMenuOpen} class:flex={mobileMenuOpen}>
-	<a href="{base}/#overview" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Overview</a>
-	<a href="{base}/#features" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Features</a>
-	<a href="{base}/#spotify-canvas" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Canvas</a>
-	<a href="{base}/#screenshots" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Screenshots</a>
-	<a href="{base}/#releases" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Releases</a>
-	<a href="{base}/#about" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Support</a>
-	<a href="{base}/issues" class="block text-c-t2 no-underline font-sans text-[15px] py-3 border-b border-c-b1 hover:text-c-t1 transition-colors" on:click={closeMenu}>Issues</a>
-	<a href="https://github.com/punisher-303/Echo-Pulse" target="_blank" rel="noopener noreferrer" class="block text-c-t2 no-underline font-sans text-[15px] py-3 mt-1 hover:text-c-pk transition-colors" on:click={closeMenu}>
-		<i class="fa-brands fa-github mr-2"></i> GitHub Repository
-	</a>
-</div>
+	{#if open}
+		<div class="lg:hidden glass-strong border-t border-line">
+			<nav class="container-x py-4 flex flex-col gap-1" aria-label="Mobile">
+				{#each links as link}
+					<a
+						href={link.href}
+						class="px-3 py-2.5 rounded-xl text-sm font-medium text-ink2 hover:text-ink hover:bg-panel transition-colors"
+						onclick={() => (open = false)}
+					>
+						{link.label}
+					</a>
+				{/each}
+				<a href="#download" class="btn btn-primary h-11 mt-2 text-sm" onclick={() => (open = false)}>
+					<Icon name="download" class="w-4 h-4" />
+					Download Echo Pulse
+				</a>
+			</nav>
+		</div>
+	{/if}
+</header>

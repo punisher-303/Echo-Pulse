@@ -1,35 +1,95 @@
 <script>
 	import { base } from '$app/paths';
+	import { downloads } from '$lib/downloads.svelte.js';
+	import Icon from './Icon.svelte';
+
+	const year = new Date().getFullYear();
 </script>
 
-<div class="h-[1px] bg-c-b1"></div>
-<div style="max-width:1100px;margin:0 auto" class="px-5 md:px-10">
-	<footer class="py-7 flex flex-col sm:flex-row justify-between items-center gap-4">
-		<div class="flex items-center gap-2.5 flex-wrap justify-center sm:justify-start">
-			<a href="{base}/#overview" class="flex items-center gap-2 no-underline group shrink-0">
-				<span class="font-serif text-[14px] font-normal tracking-[-0.025em] text-c-t1 whitespace-nowrap">
-					Echo<em class="not-italic text-c-pk">Pulse</em>
-				</span>
-			</a>
-			<span class="font-sans text-[12px] text-c-t3">·</span>
-			<span class="font-sans text-[12px] text-c-t3 flex items-center gap-1.5" style="line-height:1">
-				Made with
-				<svg width="12" height="11" viewBox="0 0 22 20" fill="var(--color-c-pk)" style="display:inline-block;vertical-align:middle;flex-shrink:0;overflow:visible" aria-hidden="true">
-					<path d="M11 19C11 19 1 13 1 6.5a5.5 5.5 0 0110-3.1A5.5 5.5 0 0121 6.5C21 13 11 19 11 19z"></path>
-				</svg>
-				by
-				<a href="https://github.com/punisher-303" target="_blank" rel="noopener noreferrer" class="text-c-t2 hover:text-c-pk transition-colors no-underline">
-					Anand
+<footer class="relative border-t border-line mt-6">
+	<div class="container-x py-12">
+		<div class="grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] gap-10">
+			<div>
+				<a href="#overview" class="flex items-center gap-2.5 w-fit">
+					<img src={`${base}/assets/icon.png`} alt="" class="w-9 h-9 rounded-xl" width="36" height="36" />
+					<span class="text-[17px] font-semibold tracking-[-0.02em]">Echo<span class="text-accent">Pulse</span></span>
 				</a>
+				<p class="mt-4 text-[13px] leading-[1.8] text-ink2 max-w-[320px]">
+					Free, open-source music for Android and Desktop. Ad-free streaming, synced lyrics and a player that looks the
+					way you want.
+				</p>
+				<div class="mt-5 flex items-center gap-2">
+					<a
+						href={downloads.source}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="icon-btn w-9 h-9"
+						aria-label="GitHub repository"
+					>
+						<Icon name="github" class="w-4 h-4" />
+					</a>
+					<a
+						href={downloads.releases}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="icon-btn w-9 h-9"
+						aria-label="Releases"
+					>
+						<Icon name="download" class="w-4 h-4" />
+					</a>
+					<a
+						href="https://github.com/punisher-303/Echo-Pulse/issues"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="icon-btn w-9 h-9"
+						aria-label="Issues"
+					>
+						<Icon name="lyrics" class="w-4 h-4" />
+					</a>
+				</div>
+			</div>
+
+			<div>
+				<div class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink3 mb-4">Explore</div>
+				<ul class="space-y-2.5 text-[13px]">
+					<li><a href="#experience" class="text-ink2 hover:text-accent transition-colors">Experience</a></li>
+					<li><a href="#features" class="text-ink2 hover:text-accent transition-colors">Features</a></li>
+					<li><a href="#desktop" class="text-ink2 hover:text-accent transition-colors">Desktop app</a></li>
+					<li><a href="#gallery" class="text-ink2 hover:text-accent transition-colors">Screenshots</a></li>
+					<li><a href="#releases" class="text-ink2 hover:text-accent transition-colors">Releases</a></li>
+					<li><a href="#download" class="text-ink2 hover:text-accent transition-colors">Download</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<div class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink3 mb-4">Project</div>
+				<ul class="space-y-2.5 text-[13px]">
+					<li>
+						<a href={downloads.source} target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">GitHub repository</a>
+					</li>
+					<li>
+						<a href={downloads.releases} target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">Releases</a>
+					</li>
+					<li>
+						<a href="https://github.com/punisher-303/Echo-Pulse/issues" target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">Report a bug</a>
+					</li>
+					<li>
+						<a href="https://github.com/punisher-303/Echo-Pulse/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">GPL-3.0 license</a>
+					</li>
+					<li>
+						<a href="https://github.com/maxrave-dev/SimpMusic" target="_blank" rel="noopener noreferrer" class="text-ink2 hover:text-accent transition-colors">Based on SimpMusic</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="hairline my-8"></div>
+
+		<div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-ink3">
+			<span>© {year} Echo Pulse · Free &amp; open source under GPL-3.0</span>
+			<span class="text-center sm:text-right">
+				Based on SimpMusic by maxrave-dev · Not affiliated with YouTube or Google.
 			</span>
 		</div>
-		
-		<div class="flex flex-wrap gap-4 justify-center sm:justify-end">
-			<a href="{base}/#overview" class="font-sans text-[12px] text-c-t3 no-underline hover:text-c-t2 transition-colors">Overview</a>
-			<a href="{base}/#features" class="font-sans text-[12px] text-c-t3 no-underline hover:text-c-t2 transition-colors">Features</a>
-			<a href="{base}/#screenshots" class="font-sans text-[12px] text-c-t3 no-underline hover:text-c-t2 transition-colors">Screenshots</a>
-			<a href="{base}/#releases" class="font-sans text-[12px] text-c-t3 no-underline hover:text-c-t2 transition-colors">Releases</a>
-			<a href="https://github.com/punisher-303/Echo-Pulse" target="_blank" rel="noopener noreferrer" class="font-sans text-[12px] text-c-t3 no-underline hover:text-c-t2 transition-colors">GitHub</a>
-		</div>
-	</footer>
-</div>
+	</div>
+</footer>

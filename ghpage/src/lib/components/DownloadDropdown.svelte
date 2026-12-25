@@ -1,128 +1,114 @@
 <script>
 	import { onMount } from 'svelte';
-	import { fetchUpdateConfig } from '$lib/utils/github';
+	import { downloads, primaryDownload } from '$lib/downloads.svelte.js';
+	import Icon from './Icon.svelte';
 
-	// Props using Svelte 5 $props() rune
-	let { align = 'center', buttonClass = '', direction = 'down' } = $props();
+	let { align = 'left', buttonClass = '', label = '', size = 'md' } = $props();
 
-	let isOpen = $state(false);
-	let dropdownEl = $state(null);
+	let open = $state(false);
+	let el = $state(null);
 
-	// Dynamic URLs with fallback versions from update.json
-	let downloadUrlAndroid = $state("https://play.google.com/store/apps/details?id=com.echo.pulse");
-	let downloadUrlWindows = $state("https://github.com/punisher-303/Echo-Pulse/releases/download/v4.7.9%2B2113/echo_pulse_windows_x64_v4.7.9+2113.zip");
-	let downloadUrlMac = $state("https://github.com/punisher-303/Echo-Pulse/releases/latest");
-	let downloadUrlLinux = $state("https://github.com/punisher-303/Echo-Pulse/releases/download/v4.7.9%2B2113/echo_pulse_linux_v4.7.9+2113.tar.gz");
-
-	// Reactive downloads array using Svelte 5 $derived
-	const downloads = $derived([
+	const primary = $derived(primaryDownload());
+	const options = $derived([
 		{
 			platform: 'Android',
-			icon: 'fa-brands fa-google-play',
-			subtitle: 'Official App Store',
-			url: downloadUrlAndroid
+			sub: 'Google Play Store',
+			icon: 'stream',
+			url: downloads.androidStore
+		},
+		{
+			platform: 'Android APK',
+			sub: 'Direct download · GitHub',
+			icon: 'download',
+			url: downloads.androidApk
 		},
 		{
 			platform: 'Windows',
-			icon: 'fa-brands fa-windows',
-			subtitle: 'Windows Desktop App',
-			url: downloadUrlWindows
+			sub: 'Microsoft Store',
+			icon: 'desktop',
+			url: downloads.windows
 		},
 		{
 			platform: 'macOS',
-			icon: 'fa-brands fa-apple',
-			subtitle: 'macOS Desktop App',
-			url: downloadUrlMac
+			sub: 'DMG for macOS 15+',
+			icon: 'desktop',
+			url: downloads.mac
 		},
 		{
 			platform: 'Linux',
-			icon: 'fa-brands fa-linux',
-			subtitle: 'Linux Desktop App',
-			url: downloadUrlLinux
+			sub: 'Portable Linux build',
+			icon: 'desktop',
+			url: downloads.linux
+		},
+		{
+			platform: 'All releases',
+			sub: 'Every version on GitHub',
+			icon: 'github',
+			url: downloads.releases
 		}
 	]);
 
-	function toggleDropdown(e) {
-		e.stopPropagation();
-		isOpen = !isOpen;
-	}
-
-	function closeDropdown() {
-		isOpen = false;
-	}
-
-	onMount(async () => {
-		const handleOutsideClick = (e) => {
-			if (dropdownEl && !dropdownEl.contains(e.target)) {
-				closeDropdown();
-			}
+	onMount(() => {
+		const outside = (e) => {
+			if (el && !el.contains(e.target)) open = false;
 		};
-		window.addEventListener('click', handleOutsideClick);
-
-		// Dynamically resolve links from central update.json configuration
-		try {
-			const config = await fetchUpdateConfig();
-			if (config) {
-				if (config.download_url_android) downloadUrlAndroid = config.download_url_android;
-				if (config.download_url_windows) downloadUrlWindows = config.download_url_windows;
-				if (config.download_url_mac) downloadUrlMac = config.download_url_mac;
-				if (config.download_url_linux) downloadUrlLinux = config.download_url_linux;
-			}
-		} catch (error) {
-			console.error('Error fetching update config:', error);
-		}
-
+		const esc = (e) => {
+			if (e.key === 'Escape') open = false;
+		};
+		window.addEventListener('click', outside);
+		window.addEventListener('keydown', esc);
 		return () => {
-			window.removeEventListener('click', handleOutsideClick);
+			window.removeEventListener('click', outside);
+			window.removeEventListener('keydown', esc);
 		};
 	});
 </script>
 
-<div class="relative inline-block text-left" bind:this={dropdownEl}>
+<div class="relative inline-block" bind:this={el}>
 	<button
 		type="button"
-		class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-[10px] bg-c-pk text-white font-sans text-[14px] font-medium no-underline transition-all hover:opacity-95 hover:-translate-y-[2px] shadow-[0_2px_14px_rgba(224,79,106,0.32)] hover:shadow-[0_6px_22px_rgba(224,79,106,0.34)] cursor-pointer select-none border-none {buttonClass}"
-		aria-expanded={isOpen}
-		onclick={toggleDropdown}
+		class="btn btn-primary {size === 'lg' ? 'h-13 px-7 text-[15px]' : 'h-11 px-5 text-sm'} {buttonClass}"
+		onclick={() => (open = !open)}
+		aria-expanded={open}
+		aria-haspopup="menu"
 	>
-		<span>Download Echo Pulse</span>
-		<i class="fa-solid fa-chevron-down transition-transform duration-200 text-[12px] {isOpen ? 'rotate-180' : ''}"></i>
+		<Icon name="download" class="w-4 h-4" />
+		<span>{label || primary.label}</span>
+		<Icon name="chevronDown" class="w-3.5 h-3.5 transition-transform {open ? 'rotate-180' : ''}" />
 	</button>
 
-	{#if isOpen}
+	{#if open}
 		<div
-			class="absolute z-50 w-[300px] rounded-xl border border-c-b1 bg-white/95 backdrop-blur-xl shadow-sh-3 p-2 transition-all transform scale-100 opacity-100 {align === 'right' ? 'right-0' : align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'} {direction === 'up' ? 'bottom-full mb-2.5 origin-bottom' : 'mt-2.5 origin-top'}"
+			class="absolute z-50 mt-2.5 w-[288px] p-2 rounded-2xl glass-strong shadow-2xl origin-top card-in {align === 'right'
+				? 'right-0'
+				: align === 'center'
+					? 'left-1/2 -translate-x-1/2'
+					: 'left-0'}"
 			role="menu"
 		>
-			<div class="flex flex-col gap-1">
-				{#each downloads as dl}
-					<a
-						href={dl.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="flex items-center justify-between p-2.5 rounded-[10px] text-c-t1 hover:bg-c-pk-l border border-transparent hover:border-c-pk-m/30 transition-all group no-underline"
-						role="menuitem"
-						onclick={closeDropdown}
-					>
-						<div class="flex items-center gap-3">
-							<div class="flex items-center justify-center w-9 h-9 rounded-lg bg-c-s2 group-hover:bg-c-pk-m/40 text-c-t2 group-hover:text-c-pk transition-colors">
-								<i class="{dl.icon} text-[18px]"></i>
-							</div>
-							<div class="flex flex-col text-left">
-								<span class="font-sans font-semibold text-[13px] text-c-t1 group-hover:text-c-pk transition-colors leading-tight">
-									{dl.platform}
-								</span>
-								<span class="font-sans text-[10px] text-c-t3 mt-0.5 leading-none">
-									{dl.subtitle}
-								</span>
-							</div>
-						</div>
-						<div class="flex items-center justify-center w-7 h-7 rounded-full bg-c-s2 group-hover:bg-c-pk text-c-t2 group-hover:text-white transition-all group-hover:scale-105">
-							<i class="fa-solid fa-arrow-down text-[10px]"></i>
-						</div>
-					</a>
-				{/each}
-			</div>
+			{#each options as opt}
+				<a
+					href={opt.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="flex items-center justify-between gap-3 p-2.5 rounded-xl text-ink hover:bg-accent/10 border border-transparent hover:border-accent/25 transition-all group"
+					role="menuitem"
+					onclick={() => (open = false)}
+				>
+					<span class="flex items-center gap-3 min-w-0">
+						<span
+							class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-panel2 text-ink2 group-hover:text-accent transition-colors"
+						>
+							<Icon name={opt.icon} class="w-4.5 h-4.5" />
+						</span>
+						<span class="flex flex-col text-left min-w-0">
+							<span class="text-[13px] font-semibold leading-tight">{opt.platform}</span>
+							<span class="text-[11px] text-ink3 mt-0.5 truncate">{opt.sub}</span>
+						</span>
+					</span>
+					<Icon name="arrowDown" class="w-3.5 h-3.5 text-ink3 group-hover:text-accent shrink-0 -rotate-90" />
+				</a>
+			{/each}
 		</div>
 	{/if}
 </div>
