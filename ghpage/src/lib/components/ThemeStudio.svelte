@@ -65,6 +65,7 @@
 	let repeat = $state(false);
 
 	const current = $derived(tracks[trackIndex]);
+	const lookLabel = $derived(theme.glassLook < 0.4 ? 'Clear' : theme.glassLook > 0.6 ? 'Tinted' : 'Default');
 	const progressPct = $derived(Math.min(100, (currentTime / current.duration) * 100));
 	const activeLine = $derived(Math.floor(currentTime / 4) % current.lines.length);
 	const visibleLines = $derived.by(() => {
@@ -142,8 +143,8 @@
 				A player that <span class="text-gradient">fits your vibe.</span>
 			</h2>
 			<p class="mt-4 text-[15px] leading-[1.8] text-ink2">
-				Three Now Playing styles, AMOLED black, Light and Dark, and an accent colour from your wallpaper or your own
-				hex. Try it below — the whole page follows, just like the app.
+				Three Now Playing styles, AMOLED black, Light and Dark, an accent colour from your wallpaper or your own hex,
+				and the app's liquid-glass surfaces. Try it below — the whole page follows, just like the app.
 			</p>
 		</div>
 
@@ -212,6 +213,47 @@
 									<div class="text-[11px] text-ink3 mt-0.5 leading-snug">{s.hint}</div>
 								</button>
 							{/each}
+						</div>
+					</div>
+
+					<div>
+						<div class="flex items-center justify-between gap-4 mb-3">
+							<div class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink3">Liquid glass</div>
+							<button
+								type="button"
+								role="switch"
+								aria-checked={theme.glassOn}
+								aria-label="Enable liquid glass effect"
+								class="glass-switch"
+								class:on={theme.glassOn}
+								onclick={() => (theme.glassOn = !theme.glassOn)}
+								title="Liquid glass effect — same switch as the app's Settings"
+							>
+								<span class="glass-switch-knob"></span>
+							</button>
+						</div>
+						<div class="glass-look rounded-2xl p-3.5" class:disabled={!theme.glassOn}>
+							<div class="flex items-center justify-between text-[11px] mb-2">
+								<span class="font-medium text-ink2">Glass look</span>
+								<span class="text-ink3">{lookLabel}</span>
+							</div>
+							<input
+								type="range"
+								min="0"
+								max="1"
+								step="0.01"
+								bind:value={theme.glassLook}
+								disabled={!theme.glassOn}
+								aria-label="Liquid glass look: Clear to Tinted"
+								class="glass-range"
+							/>
+							<div class="flex justify-between text-[10px] text-ink3 mt-1">
+								<span>Clear</span>
+								<span>Tinted</span>
+							</div>
+							<p class="mt-2 text-[11px] leading-snug text-ink3">
+								Clear keeps the glass thin and crisp. Tinted deepens the frost, like the slider in the app.
+							</p>
 						</div>
 					</div>
 
@@ -391,6 +433,85 @@
 </section>
 
 <style>
+	.glass-switch {
+		width: 46px;
+		height: 26px;
+		border-radius: 999px;
+		padding: 3px;
+		display: flex;
+		align-items: center;
+		background: var(--c-panel);
+		border: 1px solid var(--c-line2);
+		transition: background 0.25s ease, border-color 0.25s ease;
+		cursor: pointer;
+	}
+	.glass-switch-knob {
+		width: 18px;
+		height: 18px;
+		border-radius: 999px;
+		background: var(--c-ink3);
+		transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+	}
+	.glass-switch.on {
+		background: color-mix(in srgb, var(--c-accent) 78%, transparent);
+		border-color: color-mix(in srgb, var(--c-accent) 60%, transparent);
+	}
+	.glass-switch.on .glass-switch-knob {
+		transform: translateX(20px);
+		background: #06131c;
+	}
+	.glass-look {
+		border: 1px solid var(--c-line);
+		background: color-mix(in srgb, var(--c-panel) 65%, transparent);
+		transition: opacity 0.25s ease;
+	}
+	.glass-look.disabled {
+		opacity: 0.45;
+	}
+	.glass-range {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 100%;
+		height: 18px;
+		background: transparent;
+		cursor: pointer;
+	}
+	.glass-range:disabled {
+		cursor: not-allowed;
+	}
+	.glass-range::-webkit-slider-runnable-track {
+		height: 5px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 85%, transparent), color-mix(in srgb, var(--c-accent-2) 75%, transparent));
+		border: 1px solid var(--c-line);
+	}
+	.glass-range::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 18px;
+		height: 18px;
+		margin-top: -8px;
+		border-radius: 999px;
+		background: #fff;
+		border: 2px solid color-mix(in srgb, var(--c-accent) 70%, #fff);
+		box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+	}
+	.glass-range::-moz-range-track {
+		height: 5px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 85%, transparent), color-mix(in srgb, var(--c-accent-2) 75%, transparent));
+		border: 1px solid var(--c-line);
+	}
+	.glass-range::-moz-range-thumb {
+		width: 16px;
+		height: 16px;
+		border-radius: 999px;
+		background: #fff;
+		border: 2px solid color-mix(in srgb, var(--c-accent) 70%, #fff);
+		box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+	}
+
 	.phone {
 		width: 292px;
 		aspect-ratio: 9 / 19.3;

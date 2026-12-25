@@ -29,7 +29,7 @@
 
 <header
 	class="fixed inset-x-0 top-0 z-50 transition-all duration-300 {scrolled
-		? 'bg-bg/80 backdrop-blur-xl border-b border-line shadow-[0_10px_40px_-20px_rgba(0,0,0,0.5)]'
+		? 'liquid-bar'
 		: 'border-b border-transparent'}"
 >
 	<div class="container-x h-16 flex items-center justify-between gap-4">

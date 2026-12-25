@@ -16,6 +16,13 @@
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* ---------- Liquid glass (mirrors the app's LiquidGlassLook / drawInteractiveGlass) ---------- */
+@property --g-glow {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+
 /* ---------- Theme tokens (mirrors the app: Dark / AMOLED / Light + dynamic accent) ---------- */
 :root {
 	--c-accent-base: #8ecae6;
@@ -30,6 +37,17 @@
 	--c-ink-3: #7a8897;
 	--c-line: rgba(255, 255, 255, 0.08);
 	--c-line-2: rgba(255, 255, 255, 0.16);
+	/* glass defaults = Dark theme at the balanced look */
+	--g-blur: 14px;
+	--g-veil: rgba(0, 0, 0, 0.3);
+	--g-veil-strong: rgba(0, 0, 0, 0.44);
+	--g-rim: rgba(255, 255, 255, 0.42);
+	--g-sheen: rgba(255, 255, 255, 0.12);
+	--g-shadow: 0 20px 46px -24px rgba(0, 0, 0, 0.6);
+	--g-sat: 1.5;
+	--g-bright: 1.05;
+	--g-off-bg: rgba(28, 33, 42, 0.84);
+	--g-glow-max: 0.18;
 	color-scheme: dark;
 }
 
@@ -59,6 +77,13 @@
 	--c-ink-3: #657789;
 	--c-line: rgba(9, 23, 36, 0.09);
 	--c-line-2: rgba(9, 23, 36, 0.18);
+	--g-veil: rgba(255, 255, 255, 0.55);
+	--g-veil-strong: rgba(255, 255, 255, 0.72);
+	--g-rim: rgba(255, 255, 255, 0.9);
+	--g-sheen: rgba(255, 255, 255, 0.5);
+	--g-shadow: 0 18px 40px -24px rgba(18, 42, 64, 0.25);
+	--g-bright: 1.02;
+	--g-off-bg: rgba(255, 255, 255, 0.88);
 }
 
 html {
@@ -96,18 +121,72 @@ body {
 	.container-x { padding-inline: 2rem; }
 }
 
-.glass {
-	background: var(--c-panel);
+.glass,
+.glass-strong {
+	--g-glow: 0;
+	background-color: var(--g-veil);
+	background-image:
+		radial-gradient(240px circle at var(--gx, 25%) var(--gy, 0%), rgba(255, 255, 255, var(--g-glow)) 0%, transparent 72%),
+		linear-gradient(135deg, var(--g-sheen) 0%, transparent 44%);
 	border: 1px solid var(--c-line);
-	backdrop-filter: blur(18px) saturate(140%);
-	-webkit-backdrop-filter: blur(18px) saturate(140%);
+	box-shadow:
+		inset 1px 1px 0 0 var(--g-rim),
+		inset -1px -1px 0 0 rgba(255, 255, 255, 0.05),
+		inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+		var(--g-shadow);
+	-webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
+	backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
+	transition:
+		--g-glow 0.28s ease,
+		scale 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+		transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+		border-color 0.25s ease,
+		box-shadow 0.3s ease,
+		background-color 0.3s ease;
 }
 
 .glass-strong {
-	background: var(--c-panel-2);
-	border: 1px solid var(--c-line);
-	backdrop-filter: blur(22px) saturate(150%);
-	-webkit-backdrop-filter: blur(22px) saturate(150%);
+	background-color: var(--g-veil-strong);
+}
+
+/* Denser navbar strip: same glass as the app's bottom bar and mini player */
+.liquid-bar {
+	background-color: var(--g-veil-strong);
+	background-image: linear-gradient(135deg, var(--g-sheen) 0%, transparent 40%);
+	border-bottom: 1px solid var(--c-line);
+	box-shadow:
+		inset 0 1px 0 0 var(--g-rim),
+		0 16px 36px -26px rgba(0, 0, 0, 0.55);
+	-webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
+	backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
+}
+
+/* Press response: slight scale-up, deeper glow and accent rim, springing back on release */
+.glass.is-pressing,
+.glass-strong.is-pressing {
+	--g-glow: 0.16;
+	scale: 1.012;
+	border-color: color-mix(in srgb, var(--c-accent) 35%, var(--c-line));
+}
+
+/* Liquid glass off: flat system panel at 80%, like the app's fallback */
+[data-glass='off'] .glass,
+[data-glass='off'] .glass-strong,
+[data-glass='off'] .btn-ghost,
+[data-glass='off'] .icon-btn,
+[data-glass='off'] .liquid-bar {
+	background-color: var(--g-off-bg);
+	background-image: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	box-shadow: none;
+	border-color: var(--c-line);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.glass { background-color: color-mix(in srgb, var(--c-bg2) 84%, transparent); }
+	.glass-strong, .liquid-bar { background-color: var(--c-panel-2); }
+	.btn-ghost, .icon-btn { background-color: var(--c-bg2); }
 }
 
 .hairline {
@@ -158,7 +237,7 @@ body {
 	gap: 0.5rem;
 	font-weight: 500;
 	border-radius: 999px;
-	transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+	transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, scale 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), --g-glow 0.28s ease;
 	white-space: nowrap;
 	cursor: pointer;
 }
@@ -174,14 +253,25 @@ body {
 }
 .btn-primary:active { transform: translateY(0); }
 
-.btn-ghost {
-	background: var(--c-panel);
-	border: 1px solid var(--c-line-2);
+.btn-ghost,
+.icon-btn {
+	--g-glow: 0;
 	color: var(--c-ink);
+	background-color: var(--g-veil);
+	background-image:
+		radial-gradient(150px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, var(--g-glow)) 0%, transparent 72%),
+		linear-gradient(135deg, var(--g-sheen) 0%, transparent 46%);
+	border: 1px solid color-mix(in srgb, var(--g-rim) 55%, var(--c-line));
+	box-shadow:
+		inset 1px 1px 0 0 var(--g-rim),
+		inset -1px -1px 0 0 rgba(255, 255, 255, 0.05),
+		0 8px 22px -14px rgba(0, 0, 0, 0.55);
+	-webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
+	backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(var(--g-bright));
 }
 .btn-ghost:hover {
 	border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-line-2));
-	background: color-mix(in srgb, var(--c-accent) 10%, var(--c-panel));
+	background-color: color-mix(in srgb, var(--c-accent) 12%, var(--g-veil));
 	transform: translateY(-2px);
 }
 
@@ -190,17 +280,28 @@ body {
 	align-items: center;
 	justify-content: center;
 	border-radius: 999px;
-	background: var(--c-panel);
-	border: 1px solid var(--c-line);
 	color: var(--c-ink-2);
-	transition: all 0.2s ease;
+	transition:
+		color 0.2s ease,
+		border-color 0.2s ease,
+		background-color 0.2s ease,
+		box-shadow 0.3s ease,
+		scale 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+		--g-glow 0.28s ease;
 	cursor: pointer;
 }
 .icon-btn:hover {
 	color: var(--c-ink);
 	border-color: color-mix(in srgb, var(--c-accent) 50%, var(--c-line));
-	background: color-mix(in srgb, var(--c-accent) 12%, var(--c-panel));
+	background-color: color-mix(in srgb, var(--c-accent) 14%, var(--g-veil));
 }
+
+.btn.is-pressing,
+.icon-btn.is-pressing {
+	--g-glow: var(--g-glow-max);
+	scale: 1.07;
+}
+
 
 /* ---------- Decorative backgrounds ---------- */
 .bg-grid {
@@ -346,4 +447,5 @@ body {
 	.animate-float, .animate-float-slow, .animate-spin-slow, .aurora, .text-gradient, .eq-bar, .pulse-ring, .card-in {
 		animation: none !important;
 	}
+	.is-pressing { scale: 1 !important; }
 }
